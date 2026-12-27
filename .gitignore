@@ -1,0 +1,10 @@
+data/corpus_raw/
+data/train.txt
+data/test.txt
+data/split_info.json
+results/
+
+__pycache__/
+.venv/
+.vercel/
+.env*

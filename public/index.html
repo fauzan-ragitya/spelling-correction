@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spell Checker</title>
+  <style>
+    body { font-family: sans-serif; max-width: 640px; margin: 2em auto; padding: 0 1em; }
+    textarea { width: 100%; height: 8em; box-sizing: border-box; }
+    #result { white-space: pre-wrap; border: 1px solid #ccc; padding: 0.5em; margin-top: 1em; min-height: 3em; }
+    .nonword { background: #ffe066; cursor: pointer; }
+    .realword { background: #ffa94d; cursor: pointer; }
+    #word-list { max-height: 16em; overflow-y: auto; border: 1px solid #ccc; margin: 0.5em 0; padding: 0.5em 0.5em 0.5em 2em; }
+  </style>
+</head>
+<body>
+  <h1>Spell Checker</h1>
+  <p>Type up to 500 characters and press Check. Click a highlighted word to see suggestions.</p>
+
+  <textarea id="text" maxlength="500"></textarea>
+  <div><span id="count">0</span> / 500 characters</div>
+  <p><button id="check">Check</button></p>
+
+  <p>
+    <span class="nonword">non-word error</span>
+    <span class="realword">real-word error</span>
+  </p>
+  <div id="result"></div>
+  <div id="suggestions"></div>
+
+  <h2>Word list</h2>
+  <p>
+    Every word in the corpus, in alphabetical order, with how often it appears.
+    Words that appear only once are not in the spell checker's dictionary.
+  </p>
+  <input id="search" type="text" placeholder="Search for a word">
+  <p id="word-info"></p>
+  <ul id="word-list"></ul>
+  <button id="prev">Previous</button>
+  <button id="next">Next</button>
+
+  <script>
+    const box = document.getElementById("text");
+    const count = document.getElementById("count");
+    const result = document.getElementById("result");
+    const suggestions = document.getElementById("suggestions");
+
+    box.addEventListener("input", () => { count.textContent = box.value.length; });
+
+    document.getElementById("check").addEventListener("click", async () => {
+      const text = box.value;
+      suggestions.textContent = "";
+      result.textContent = "Checking...";
+      try {
+        const response = await fetch("/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          result.textContent = data.error;
+          return;
+        }
+        show(text, data.errors);
+      } catch (err) {
+        result.textContent = "Could not reach the server.";
+      }
+    });
+
+    // show the text with the errors highlighted
+    function show(text, errors) {
+      result.textContent = "";
+      let pos = 0;
+      for (const e of errors) {
+        result.append(text.slice(pos, e.start));
+        const span = document.createElement("span");
+        span.textContent = text.slice(e.start, e.end);
+        span.className = e.kind === "non-word" ? "nonword" : "realword";
+        span.addEventListener("click", () => showSuggestions(e));
+        result.append(span);
+        pos = e.end;
+      }
+      result.append(text.slice(pos));
+      if (errors.length === 0) {
+        suggestions.textContent = "No errors found.";
+      }
+    }
+
+    // list the suggestions for one error
+    function showSuggestions(e) {
+      suggestions.textContent = "";
+      const title = document.createElement("p");
+      title.textContent = "\"" + e.text + "\" (" + e.kind + " error)";
+      suggestions.append(title);
+      if (e.suggestions.length === 0) {
+        title.textContent += ": no suggestions found.";
+        return;
+      }
+      const list = document.createElement("ul");
+      for (const s of e.suggestions) {
+        const item = document.createElement("li");
+        item.textContent = s.word + " (edit distance " + s.distance + ")";
+        list.append(item);
+      }
+      suggestions.append(list);
+    }
+
+    // ---- word list ----
+    const search = document.getElementById("search");
+    const wordInfo = document.getElementById("word-info");
+    const wordList = document.getElementById("word-list");
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    let page = 1;
+    let latest = 0;
+
+    async function loadWords() {
+      const id = ++latest;
+      const url = "/words?q=" + encodeURIComponent(search.value) + "&page=" + page;
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        if (id !== latest) return;          // an older request finished late
+        page = data.page;
+        wordList.textContent = "";
+        for (const [word, n] of data.words) {
+          const item = document.createElement("li");
+          item.textContent = word + " (" + n + ")";
+          wordList.append(item);
+        }
+        wordInfo.textContent = data.total + " words, page " + data.page + " of " + data.pages;
+        prev.disabled = data.page <= 1;
+        next.disabled = data.page >= data.pages;
+      } catch (err) {
+        wordInfo.textContent = "Could not load the word list.";
+      }
+    }
+
+    search.addEventListener("input", () => { page = 1; loadWords(); });
+    prev.addEventListener("click", () => { page -= 1; loadWords(); });
+    next.addEventListener("click", () => { page += 1; loadWords(); });
+    loadWords();
+  </script>
+</body>
+</html>
