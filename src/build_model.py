@@ -1,15 +1,10 @@
-"""Fit the language model on train.txt and save it to data/lm.pkl.
+"""
+Fit the language model on train.txt and save it to data/lm.pkl.
 
-Run this once. The web app loads lm.pkl, so it does not need train.txt.
-
-Usage: python src/build_model.py
 """
 
 import nltk_language_model as nlm
-from config import MODEL_FILE, TRAIN_FILE
-
-MIN_COUNT = 2        # words seen fewer than 2 becomes <UNK>
-GAMMA = 0.005        # smoothing parameter, tuned in nltk_language_model.py
+from config import GAMMA, MIN_COUNT, MODEL_FILE, TRAIN_FILE
 
 
 def main():

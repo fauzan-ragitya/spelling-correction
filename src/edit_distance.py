@@ -1,11 +1,6 @@
-"""Minimum edit distance with a dynamic programming (DP) table.
+"""
+Function to determine minimum edit distance with a dynamic programming (DP) table.
 
-table[i][j] = distance between the first i characters of `source` and the first
-j characters of `target`; the bottom-right cell is the full distance.
-
-    sub_cost=1       standard Levenshtein (insert / delete / substitute)
-    sub_cost=2       substitution counts as delete + insert (textbook version)
-    transposition    also allow swapping two adjacent characters (Damerau)
 """
 
 

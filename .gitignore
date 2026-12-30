@@ -8,3 +8,5 @@ __pycache__/
 .venv/
 .vercel/
 .env*
+data/dev_cases.json
+data/test_cases.json

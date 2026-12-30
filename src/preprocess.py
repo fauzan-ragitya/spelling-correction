@@ -1,10 +1,6 @@
-"""Clean the raw Reuters text and split it into train and test files.
+"""
+Clean the raw Reuters text and split it into train and test files.
 
-Reuters-specific cleaning happens here (title removal, markup, ticker tags).
-Turning text into sentences and words is done by tokenizer.py. The split is by
-document, so near-duplicate sentences cannot appear in both sets.
-
-Usage: python src/preprocess.py
 """
 import html
 import json

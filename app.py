@@ -27,10 +27,14 @@ app = Flask(__name__)
 checker = make_checker(nlm.load_lm(MODEL_FILE))      # loaded once when the app starts
 
 
+MIN_COUNT = 2        # same cutoff as build_model.py: rarer words are not in the dictionary
+
+
 def load_words():
-    """All corpus words with their counts, already in alphabetical order."""
+    """Dictionary words with their counts, already in alphabetical order."""
     with open(VOCAB_FILE, encoding="utf-8") as f:
-        return [(w, int(c)) for w, c in (line.rstrip("\n").split("\t") for line in f)]
+        pairs = [(w, int(c)) for w, c in (line.rstrip("\n").split("\t") for line in f)]
+    return [(w, c) for w, c in pairs if c >= MIN_COUNT]
 
 
 WORDS = load_words()

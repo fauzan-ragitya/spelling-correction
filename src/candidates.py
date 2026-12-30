@@ -53,12 +53,6 @@ def confusion_set(vocab, word, cache=None):
     return generate(vocab, word, max_dist=1, cache=cache)
 
 
-def brute_force(vocab, word, max_dist=2):
-    """Baseline method: compare against every vocabulary word."""
-    return {c: d for c in vocab if c != word
-            and (d := damerau_levenshtein(word, c)) <= max_dist}
-
-
 if __name__ == "__main__":
     from config import VOCAB_FILE
     from tokenizer import context, tokenize

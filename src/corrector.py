@@ -1,30 +1,31 @@
-"""Spell corrector: the main module the GUI calls.
+"""
+Spell corrector: the main function the GUI will later call.
 
 For a word x between prev and next, each candidate w gets a score:
     log P(x|w) + log P(w|prev) + log P(next|w)
          error model        language model
 
-Non-word (x not in vocabulary): candidates are words within max_dist edits,
-    log P(x|w) = -beta * edit distance.
-Real-word (x in vocabulary): candidates are words 1 edit away. The typed word
-    keeps probability alpha, the others share (1 - alpha). A word is only
-    flagged if a candidate scores higher than the typed word.
+It can be also calculated with product of P(x|w) * P(w|prev) * P(next|w), but showing log will be helpful in visualizing a small probability value.
+
+Non-word (x not in vocabulary): candidates are words within max_dist edits, log P(x|w) = -beta * edit distance.
+Real-word (x in vocabulary): candidates are words 1 edit away. The typed word keeps probability alpha, the others share (1 - alpha). A word is only flagged if a candidate scores higher than the typed word.
 
 Usage:
-    checker = make_checker(lm)
-    errors = check(checker, "some text")
+checker = make_checker(lm)
+errors = check(checker, "some text")
 
-Each error is a dictionary: text, start, end, kind ("non-word" or "real-word"),
-suggestions. Each suggestion is a dictionary: word, distance, score.
+Output:
+Each error is a dictionary: text, start, end, kind ("non-word" or "real-word"), suggestions. Each suggestion is a dictionary: word, distance, score.
 """
 import math
 
 import nltk_language_model as nlm             # to use another language model, change this
 from candidates import confusion_set, generate, make_vocab
+from config import ALPHA, BETA
 from tokenizer import context, tokenize
 
 
-def make_checker(lm, max_dist=2, beta=7.0, alpha=0.995, top_k=5):
+def make_checker(lm, max_dist=2, beta=BETA, alpha=ALPHA, top_k=5):    # beta and alpha are set in config.py
     """Bundle the language model, dictionary and settings into one dictionary."""
     vocab = make_vocab(nlm.words(lm))
     return {"lm": lm, "vocab": vocab, "cache": {}, "max_len": max(len(w) for w in vocab),
@@ -91,7 +92,7 @@ def make_error(checker, tok, kind, suggestions):
 if __name__ == "__main__":
     from config import TRAIN_FILE
 
-    lm = nlm.build_lm(nlm.read_sentences(TRAIN_FILE), min_count=2, gamma=0.005)
+    lm = nlm.build_lm(nlm.read_sentences(TRAIN_FILE))
     checker = make_checker(lm)
     text = "The compny reported earnngs of 5 mln dlrs, up form a year ago."
     print(check(checker, text))

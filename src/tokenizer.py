@@ -1,9 +1,6 @@
 """Split text into words with character positions.
 
-Used both to build the training corpus (preprocess.py) and to read the user's
-text, so both are tokenised the same way: lowercase, numbers become <num>,
-hyphens split words, stray single letters are dropped.
-
+Used to build the training corpus (preprocess.py) and to read the user's text in GUI module, so both are tokenised the same way.
 Each token is a dictionary: text, start, end, norm, sentence, is_number.
 """
 import re
